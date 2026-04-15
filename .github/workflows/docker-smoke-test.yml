@@ -1,0 +1,29 @@
+name: ReDoc CLI Docker Smoke Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "[1/4] Checkout"
+        uses: actions/checkout@v4
+
+      - name: "[2/4] Docker image build"
+        run: docker build -t redoc-cli .
+
+      - name: "[3/4] Run HTML generation (smoke test)"
+        run: |
+          cp ci/fixtures/sample.yaml work/
+          docker run --rm \
+            --mount type=bind,source="${{ github.workspace }}/work",target=/work \
+            redoc-cli
+
+      - name: "[4/4] Verify generated HTML exists"
+        run: test -f work/sample.html
+
