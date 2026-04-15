@@ -1,0 +1,6 @@
+.idea/*
+
+# Keep only the container helper script in work/
+work/*
+!work/generate-all.sh
+
